@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3C2415" />
+  <title>Daily Routine &amp; Habit Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-page: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3ECE2;
+      --espresso: #3C2415;
+      --roast: #6B4423;
+      --latte: #A67B5B;
+      --cream-border: #E5DDD3;
+      --text-muted: #7C6A5B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--espresso);
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--cream-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(60, 36, 21, 0.04);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      color: var(--espresso);
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .date-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-controls input[type="date"] {
+      padding: 8px 10px;
+      border: 1px solid var(--cream-border);
+      border-radius: 8px;
+      background: var(--bg-page);
+      color: var(--espresso);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      padding: 8px 13px;
+      border: 1px solid var(--roast);
+      background: var(--espresso);
+      color: #FFFFFF;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--roast);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--espresso);
+      border: 1px solid var(--cream-border);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
+
+    #installAppBtn {
+      display: none;
+      background: var(--roast);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--cream-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(60, 36, 21, 0.04);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .stat-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--espresso);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--cream-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(60, 36, 21, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+      color: var(--espresso);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .habit-group {
+      margin-bottom: 14px;
+    }
+
+    .group-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--latte);
+      margin-bottom: 8px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--cream-border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--bg-page);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .habit-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .habit-item.completed {
+      background: #F4EFE8;
+      border-color: var(--latte);
+    }
+
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .habit-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--espresso);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .habit-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .habit-item.completed .habit-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .habit-time {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--cream-border);
+      white-space: nowrap;
+    }
+
+    .tracker-block {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--cream-border);
+    }
+
+    .tracker-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .water-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px 12px;
+      border: 1px solid var(--cream-border);
+      border-radius: 8px;
+      background: var(--bg-page);
+      color: var(--espresso);
+      font-size: 0.92rem;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--espresso);
+      color: #FFFFFF;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Routine &amp; Progress Tracker</h1>
+        <p>Consistent daily execution &bull; Offline App Ready</p>
+      </div>
+      <div class="date-controls">
+        <button class="btn" id="installAppBtn">Install App</button>
+        <button class="btn btn-outline" id="prevDayBtn">&larr;</button>
+        <input type="date" id="logDate" />
+        <button class="btn btn-outline" id="nextDayBtn">&rarr;</button>
+        <button class="btn" id="todayBtn">Today</button>
+      </div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Daily Adherence</div>
+        <div class="stat-value" id="adherenceValue">0%</div>
+        <div class="stat-sub" id="adherenceCount">0 of 10 completed</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="adherenceBar"></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Water Intake</div>
+        <div class="stat-value" id="waterValue">0.0 L</div>
+        <div class="stat-sub">Target: 3.0 L / day</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="waterBar"></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Body Weight</div>
+        <div class="stat-value" id="weightValue">-- kg</div>
+        <div class="stat-sub">Goal: 65.0 kg (Start: 75.0 kg)</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="weightBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>Daily Checklist</h2>
+        <div id="habitListContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="tracker-block">
+          <h2>Hydration Log</h2>
+          <p style="font-size: 0.86rem; color: var(--text-muted);">
+            Pace intake across morning, afternoon, and evening checkpoints.
+          </p>
+          <div class="water-buttons">
+            <button class="btn btn-outline" onclick="addWater(0.25)">+250 ml</button>
+            <button class="btn btn-outline" onclick="addWater(0.5)">+500 ml</button>
+            <button class="btn btn-outline" onclick="addWater(1.0)">+1.0 L</button>
+            <button class="btn btn-outline" onclick="resetWater()">Reset</button>
+          </div>
+        </div>
+
+        <div class="tracker-block">
+          <h2>Weight Check-In</h2>
+          <p style="font-size: 0.86rem; color: var(--text-muted);">
+            Log morning fasted weight in kg.
+          </p>
+          <div class="input-row">
+            <input type="number" id="weightInput" step="0.1" min="40" max="150" placeholder="e.g. 74.2" />
+            <button class="btn" onclick="saveWeight()">Save</button>
+          </div>
+        </div>
+
+        <div class="tracker-block">
+          <h2>Add Custom Habit</h2>
+          <div class="input-row">
+            <input type="text" id="newHabitName" placeholder="Habit title..." />
+            <input type="text" id="newHabitTime" placeholder="Time (e.g. 9:00 PM)" />
+            <button class="btn" onclick="addCustomHabit()">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chart-header">
+        <h2>Progress Analytics</h2>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchRange('daily', this)">Daily (7D)</button>
+          <button class="tab-btn" onclick="switchRange('weekly', this)">Weekly (4W)</button>
+          <button class="tab-btn" onclick="switchRange('monthly', this)">Monthly (6M)</button>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="progressChart"></canvas>
+      </div>
+      <div class="footer-actions">
+        <button class="btn btn-outline" onclick="exportBackup()">Export Backup</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">Import Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'espresso_habit_tracker_v1';
+
+    const DEFAULT_HABITS = [
+      { id: 'h1', group: 'Morning', title: 'Morning Run & Cardio', time: '6:00 AM' },
+      { id: 'h2', group: 'Morning', title: 'Chest & Bodyweight Routine', time: '6:45 AM' },
+      { id: 'h3', group: 'Morning', title: 'Morning Skincare & Haircare', time: '7:30 AM' },
+      { id: 'h4', group: 'Morning', title: 'School Drop-off', time: '8:00 AM' },
+      { id: 'h5', group: 'Daytime', title: 'Coding & Frontend / AI-ML Study (Session 1)', time: 'Morning' },
+      { id: 'h6', group: 'Daytime', title: 'High-Protein Clean Meals (No Junk)', time: 'All Day' },
+      { id: 'h7', group: 'Afternoon', title: 'Stock Market & Chart Analysis', time: 'Afternoon' },
+      { id: 'h8', group: 'Afternoon', title: 'Spoken Tamil Practice (30 mins)', time: 'Afternoon' },
+      { id: 'h9', group: 'Evening', title: 'Python Class & Practice', time: '6:00 PM' },
+      { id: 'h10', group: 'Night', title: 'Upper-Body / Core Workout & Night Study (Session 2)', time: 'Night' }
+    ];
+
+    let appState = loadState();
+    let currentRange = 'daily';
+    let chartInstance = null;
+    let deferredPrompt = null;
+
+    const dateInput = document.getElementById('logDate');
+    dateInput.value = getTodayStr();
+
+    function getTodayStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      return { habits: DEFAULT_HABITS, logs: {} };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function getDayLog(dateStr) {
+      if (!appState.logs[dateStr]) {
+        appState.logs[dateStr] = { completedIds: [], water: 0, weight: null };
+      }
+      return appState.logs[dateStr];
+    }
+
+    function renderAll() {
+      const dateStr = dateInput.value;
+      const log = getDayLog(dateStr);
+
+      const container = document.getElementById('habitListContainer');
+      container.innerHTML = '';
+
+      const groups = [...new Set(appState.habits.map(h => h.group || 'Custom'))];
+      groups.forEach(group => {
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'habit-group';
+        groupDiv.innerHTML = `<div class="group-title">${group}</div>`;
+
+        appState.habits
+          .filter(h => (h.group || 'Custom') === group)
+          .forEach(habit => {
+            const isDone = log.completedIds.includes(habit.id);
+            const item = document.createElement('div');
+            item.className = `habit-item ${isDone ? 'completed' : ''}`;
+            item.onclick = () => toggleHabit(habit.id);
+
+            item.innerHTML = `
+              <div class="habit-left">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onclick="event.stopPropagation(); toggleHabit('${habit.id}')" />
+                <span class="habit-text">${habit.title}</span>
+              </div>
+              <span class="habit-time">${habit.time || 'Anytime'}</span>
+            `;
+            groupDiv.appendChild(item);
+          });
+
+        container.appendChild(groupDiv);
+      });
+
+      const total = appState.habits.length;
+      const doneCount = log.completedIds.filter(id => appState.habits.some(h => h.id === id)).length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById('adherenceValue').textContent = `${pct}%`;
+      document.getElementById('adherenceCount').textContent = `${doneCount} of ${total} completed`;
+      document.getElementById('adherenceBar').style.width = `${pct}%`;
+
+      const waterVal = Number(log.water || 0);
+      document.getElementById('waterValue').textContent = `${waterVal.toFixed(2)} L`;
+      document.getElementById('waterBar').style.width = `${Math.min(100, (waterVal / 3.0) * 100)}%`;
+
+      const latestWeight = log.weight !== null ? log.weight : getMostRecentWeight(dateStr);
+      document.getElementById('weightValue').textContent = latestWeight ? `${latestWeight.toFixed(1)} kg` : '-- kg';
+      document.getElementById('weightInput').value = log.weight !== null ? log.weight : '';
+
+      if (latestWeight) {
+        const lost = Math.max(0, 75.0 - latestWeight);
+        document.getElementById('weightBar').style.width = `${Math.min(100, (lost / 10.0) * 100)}%`;
+      } else {
+        document.getElementById('weightBar').style.width = '0%';
+      }
+
+      renderChart();
+    }
+
+    function getMostRecentWeight(upToDateStr) {
+      const dates = Object.keys(appState.logs)
+        .filter(d => d <= upToDateStr && appState.logs[d].weight !== null)
+        .sort();
+      return dates.length ? appState.logs[dates[dates.length - 1]].weight : null;
+    }
+
+    function toggleHabit(habitId) {
+      const log = getDayLog(dateInput.value);
+      const idx = log.completedIds.indexOf(habitId);
+      if (idx > -1) log.completedIds.splice(idx, 1);
+      else log.completedIds.push(habitId);
+      saveState();
+      renderAll();
+    }
+
+    function addWater(liters) {
+      const log = getDayLog(dateInput.value);
+      log.water = Math.round(((log.water || 0) + liters) * 100) / 100;
+      saveState();
+      renderAll();
+    }
+
+    function resetWater() {
+      getDayLog(dateInput.value).water = 0;
+      saveState();
+      renderAll();
+    }
+
+    function saveWeight() {
+      const val = parseFloat(document.getElementById('weightInput').value);
+      if (isNaN(val) || val < 30 || val > 200) return;
+      getDayLog(dateInput.value).weight = val;
+      saveState();
+      renderAll();
+    }
+
+    function addCustomHabit() {
+      const titleInput = document.getElementById('newHabitName');
+      const timeInput = document.getElementById('newHabitTime');
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      appState.habits.push({
+        id: 'custom_' + Date.now(),
+        group: 'Custom',
+        title,
+        time: timeInput.value.trim() || 'Daily'
+      });
+      titleInput.value = '';
+      timeInput.value = '';
+      saveState();
+      renderAll();
+    }
+
+    function shiftDate(days) {
+      const d = new Date(dateInput.value + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      dateInput.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+      renderAll();
+    }
+
+    document.getElementById('prevDayBtn').onclick = () => shiftDate(-1);
+    document.getElementById('nextDayBtn').onclick = () => shiftDate(1);
+    document.getElementById('todayBtn').onclick = () => {
+      dateInput.value = getTodayStr();
+      renderAll();
+    };
+    dateInput.onchange = renderAll;
+
+    function switchRange(range, btn) {
+      currentRange = range;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderChart();
+    }
+
+    function calcAdherenceForDate(dateStr) {
+      const log = appState.logs[dateStr];
+      if (!log || appState.habits.length === 0) return 0;
+      const validDone = log.completedIds.filter(id => appState.habits.some(h => h.id === id)).length;
+      return Math.round((validDone / appState.habits.length) * 100);
+    }
+
+    function getChartData() {
+      const baseDate = new Date(dateInput.value + 'T00:00:00');
+      const labels = [];
+      const adherenceData = [];
+      const waterData = [];
+
+      if (currentRange === 'daily') {
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(baseDate);
+          d.setDate(d.getDate() - i);
+          const iso = new Date(d - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+          labels.push(d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' }));
+          adherenceData.push(calcAdherenceForDate(iso));
+          waterData.push(appState.logs[iso]?.water || 0);
+        }
+      } else if (currentRange === 'weekly') {
+        for (let w = 3; w >= 0; w--) {
+          let sumPct = 0, sumWater = 0;
+          for (let dOffset = 0; dOffset < 7; dOffset++) {
+            const d = new Date(baseDate);
+            d.setDate(d.getDate() - (w * 7 + dOffset));
+            const iso = new Date(d - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+            sumPct += calcAdherenceForDate(iso);
+            sumWater += (appState.logs[iso]?.water || 0);
+          }
+          labels.push(w === 0 ? 'This Week' : `${w}w Ago`);
+          adherenceData.push(Math.round(sumPct / 7));
+          waterData.push(Number((sumWater / 7).toFixed(2)));
+        }
+      } else {
+        for (let m = 5; m >= 0; m--) {
+          const d = new Date(baseDate.getFullYear(), baseDate.getMonth() - m, 1);
+          const year = d.getFullYear(), month = d.getMonth();
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          let sumPct = 0, sumWater = 0;
+          for (let day = 1; day <= daysInMonth; day++) {
+            const cur = new Date(year, month, day);
+            const iso = new Date(cur - cur.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+            sumPct += calcAdherenceForDate(iso);
+            sumWater += (appState.logs[iso]?.water || 0);
+          }
+          labels.push(d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }));
+          adherenceData.push(Math.round(sumPct / daysInMonth));
+          waterData.push(Number((sumWater / daysInMonth).toFixed(2)));
+        }
+      }
+      return { labels, adherenceData, waterData };
+    }
+
+    function renderChart() {
+      if (typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      const { labels, adherenceData, waterData } = getChartData();
+
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Habit Adherence (%)',
+              data: adherenceData,
+              backgroundColor: '#3C2415',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Avg Water (L)',
+              data: waterData,
+              type: 'line',
+              borderColor: '#A67B5B',
+              backgroundColor: '#A67B5B',
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, title: { display: true, text: 'Adherence (%)' } },
+            y1: { beginAtZero: true, max: 4, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Water (L)' } }
+          }
+        }
+      });
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `habit-tracker-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.habits && parsed.logs) {
+            appState = parsed;
+            saveState();
+            renderAll();
+            alert('Backup imported successfully!');
+          }
+        } catch (err) {
+          alert('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // PWA Service Worker & Install Prompt
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW:', err));
+      });
+    }
+
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
