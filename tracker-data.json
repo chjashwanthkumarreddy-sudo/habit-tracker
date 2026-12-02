@@ -1,0 +1,47 @@
+{
+  "currentDay": 1,
+  "activeChartView": "daily",
+  "goal": {
+    "startWeightKg": 75.0,
+    "targetWeightKg": 65.0,
+    "caloriesRange": "1,900–2,100 kcal",
+    "proteinRange": "110–130 g",
+    "waterRangeLiters": "3.0–3.5 L"
+  },
+  "days": {
+    "1": {
+      "day": 1,
+      "waterLiters": 0,
+      "workoutMode": "Run",
+      "weightKg": 75.0,
+      "checked": {
+        "lemon_water": false,
+        "dry_fruits": false,
+        "soaked_seeds": false,
+        "am_workout": false,
+        "am_face_wash": false,
+        "am_vit_c_moist": false,
+        "am_sunscreen": false,
+        "eggs_shake": false,
+        "fullstack_am": false,
+        "fruit_bowl": false,
+        "sunscreen_reapply": false,
+        "lunch_meal": false,
+        "trading_session": false,
+        "antioxidant_drink": false,
+        "brisk_walk": false,
+        "sprouts_salad": false,
+        "python_course": false,
+        "dinner_meal": false,
+        "tamil_practice": false,
+        "fullstack_pm": false,
+        "pm_skincare": false,
+        "hair_serum": false,
+        "lights_out": false,
+        "hair_wash_cond": false,
+        "sunday_exfoliate": false,
+        "fresh_linens": false
+      }
+    }
+  }
+}
