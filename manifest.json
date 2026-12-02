@@ -1,13 +1,14 @@
 {
-  "name": "Daily Routine & Habit Tracker",
-  "short_name": "HabitTracker",
+  "name": "Daily Habit Tracker",
+  "short_name": "Habit Tracker",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#3C2415",
+  "background_color": "#FAF8F5",
+  "theme_color": "#2A1E17",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
