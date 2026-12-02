@@ -115,32 +115,29 @@ function createInitialState() {
   };
 }
 
-function normalizeState(parsed) {
-  const base = createInitialState();
-  for (let d = 1; d <= TOTAL_DAYS; d += 1) {
-    if (parsed && parsed.days && parsed.days[d]) {
-      base.days[d] = {
-        ...base.days[d],
-        ...parsed.days[d],
-        checked: {
-          ...base.days[d].checked,
-          ...(parsed.days[d].checked || {})
-        }
-      };
-    }
-  }
-  base.currentDay = Math.min(TOTAL_DAYS, Math.max(1, Number(parsed && parsed.currentDay) || 1));
-  base.activeChartView = ["daily", "weekly", "monthly"].includes(parsed && parsed.activeChartView)
-    ? parsed.activeChartView
-    : "daily";
-  return base;
-}
-
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialState();
-    return normalizeState(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    const base = createInitialState();
+    for (let d = 1; d <= TOTAL_DAYS; d += 1) {
+      if (parsed.days && parsed.days[d]) {
+        base.days[d] = {
+          ...base.days[d],
+          ...parsed.days[d],
+          checked: {
+            ...base.days[d].checked,
+            ...(parsed.days[d].checked || {})
+          }
+        };
+      }
+    }
+    base.currentDay = Math.min(TOTAL_DAYS, Math.max(1, Number(parsed.currentDay) || 1));
+    base.activeChartView = ["daily", "weekly", "monthly"].includes(parsed.activeChartView)
+      ? parsed.activeChartView
+      : "daily";
+    return base;
   } catch {
     return createInitialState();
   }
@@ -451,7 +448,8 @@ function bindEvents() {
     reader.onload = () => {
       try {
         const imported = JSON.parse(String(reader.result || "{}"));
-        state = normalizeState(imported);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+        state = loadState();
         saveState();
         renderAll();
       } catch {
